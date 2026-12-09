@@ -1,3 +1,4 @@
+import os
 import numpy as np
 import grass.script.array as garray
 
@@ -97,7 +98,7 @@ def calibrate_color_depth(depth: str, base_color: str, labels: str, output: str,
     for c in range(len(channels)):
         kernel[c] -= np.mean(kernel[c])  # Extremely important to have a zero-sum kernel
 
-    output = output.split('.')[0]  # Removing file extension
+    output = os.path.splittext(output)[0]  # Removing file extension
     for c_idx, c in enumerate(channels):
         with open(f'{output}_{c}.txt', "w") as f:
             f.write(f"TITLE Trained POI Detection Kernel {c}\n")
