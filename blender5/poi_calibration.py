@@ -1,5 +1,6 @@
 import os
 import numpy as np
+import grass.script as gs
 import grass.script.array as garray
 
 """
@@ -9,16 +10,28 @@ and a color+depth convolution (calibrate_color_and_depth)
 """
 
 
+def _resolve_output(output: str) -> str:
+    """
+    Places relative output paths in the current GRASS mapset directory
+    (GISDBASE/LOCATION_NAME/MAPSET). Absolute paths are returned unchanged.
+    """
+    if os.path.isabs(output):
+        return output
+    env = gs.gisenv()
+    return os.path.join(env["GISDBASE"], env["LOCATION_NAME"], env["MAPSET"], output)
+
+
 def calibrate_depth(depth: str, labels: str, output: str, dimension: int = 21):
     """
     Generates a filer file based on the depth raster, labelled cork positions, and the square matrix dimension 
     
     :depth The depth raster to use for calculating the ideal kernel
     :labels Binary raster where 1 values are the centers of corks
-    :output Path to write the filter file to
+    :output Path to write the filter file to (relative paths go in the current mapset directory)
     :dimension Dimension of the kernel in raster pixels
     """
 
+    output = _resolve_output(output)
     dimension += ((dimension - 1) % 2)  # Ensuring dimension is odd
     depth_array = np.array(garray.array(depth.replace("/", "\\")), dtype=np.float64)
     label_array = np.array(garray.array(labels.replace("/", "\\"), null=0), dtype=np.int64)
@@ -64,10 +77,11 @@ def calibrate_color_depth(depth: str, base_color: str, labels: str, output: str,
     :depth The depth raster to use for calculating the ideal kernel
     :base_color The name of the base color array with _r, _g, _b suffixes
     :labels Binary raster where 1 values are the centers of corks
-    :output Path to write the filter files to, with suffixes _d, _r, _g, _b
+    :output Path to write the filter files to, with suffixes _d, _r, _g, _b (relative paths go in the current mapset directory)
     :dimension Dimension of the kernel in raster pixels
     """
 
+    output = _resolve_output(output)
     channels = "drgb" # Depth, Red, Green, Blue
     dimension += ((dimension - 1) % 2)  # Ensuring dimension is odd
     color_arrays = np.array([np.array(garray.array(f'{base_color.replace("/", "\\")}_{c}'), dtype=np.float64) for c in channels[1:]])
