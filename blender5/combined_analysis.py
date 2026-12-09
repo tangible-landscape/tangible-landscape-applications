@@ -117,8 +117,6 @@ def run_water(real_elev, scanned_elev, scanned_color, blender_path, eventHandler
                     .format("ponds_export", scanned_elev, water_offset), overwrite=True, env=env)
     gscript.run_command("r.grow", input="ponds_export", output="ponds_grown", radius=grow_radius, 
                         metric="euclidean", overwrite=True, env=env)
-    # Converting to FCELL
-    gscript.mapcalc("ponds_grown_f = float(ponds_grown)", overwrite=True, env=env)
 
     blender_export_DEM(raster="ponds_grown_f", name="water", time_suffix=False, path=blender_path, env=env)
 
